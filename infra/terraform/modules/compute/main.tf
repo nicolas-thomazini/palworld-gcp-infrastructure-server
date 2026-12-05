@@ -12,6 +12,10 @@ resource "google_compute_disk" "game_data" {
   zone    = var.zone
   type    = "pd-balanced"
   size    = var.data_disk_size_gb
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "google_compute_instance" "server" {

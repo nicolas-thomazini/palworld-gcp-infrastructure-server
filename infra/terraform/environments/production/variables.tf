@@ -73,3 +73,14 @@ variable "admin_user_email" {
   description = "Google account authorized to administer the Palworld VM."
   type        = string
 }
+
+variable "backup_bucket_name" {
+  description = "Globally unique Cloud Storage bucket name for backups."
+  type        = string
+}
+
+variable "backup_retention_days" {
+  description = "Number of days to retain Palworld backups."
+  type        = number
+  default     = 30
+}

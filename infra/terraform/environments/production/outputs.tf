@@ -32,3 +32,13 @@ output "service_account_email" {
   description = "VM service account."
   value       = module.security.service_account_email
 }
+
+output "backup_bucket_name" {
+  description = "Cloud Storage backup bucket name."
+  value       = module.storage.bucket_name
+}
+
+output "backup_bucket_url" {
+  description = "Cloud Storage backup bucket URL."
+  value       = module.storage.bucket_url
+}

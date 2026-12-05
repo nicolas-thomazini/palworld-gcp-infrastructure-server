@@ -33,3 +33,14 @@ module "compute" {
   depends_on = [module.security]
 }
 
+module "storage" {
+  source = "../../modules/storage"
+
+  project_id            = var.project_id
+  bucket_name           = var.backup_bucket_name
+  location              = var.region
+  retention_days        = var.backup_retention_days
+  service_account_email = module.security.service_account_email
+  environment           = var.environment
+}
+
