@@ -18,16 +18,16 @@ module "security" {
 module "compute" {
   source = "../../modules/compute"
 
-  project_id          = var.project_id
-  zone                = var.zone
-  region              = var.region
-  instance_name       = var.instance_name
-  machine_type        = var.machine_type
-  boot_disk_size_gb   = var.boot_disk_size_gb
-  data_disk_size_gb   = var.data_disk_size_gb
-  boot_image          = var.boot_image
-  subnetwork          = module.network.subnetwork_self_link
-  service_account     = module.security.service_account_email
+  project_id        = var.project_id
+  zone              = var.zone
+  region            = var.region
+  instance_name     = var.instance_name
+  machine_type      = var.machine_type
+  boot_disk_size_gb = var.boot_disk_size_gb
+  data_disk_size_gb = var.data_disk_size_gb
+  boot_image        = var.boot_image
+  subnetwork        = module.network.subnetwork_self_link
+  service_account   = module.security.service_account_email
 
   depends_on = [module.security]
 }
