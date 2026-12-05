@@ -1,0 +1,70 @@
+variable "project_id" {
+  description = "Google Cloud project ID."
+  type        = string
+}
+
+variable "region" {
+  description = "Google Cloud region."
+  type        = string
+  default     = "southamerica-west1"
+}
+
+variable "zone" {
+  description = "Google Cloud zone."
+  type        = string
+  default     = "southamerica-west1-a"
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+  default     = "production"
+}
+
+variable "instance_name" {
+  description = "Palworld server VM name."
+  type        = string
+  default     = "palworld-server"
+}
+
+variable "machine_type" {
+  description = "Compute Engine machine type."
+  type        = string
+  default     = "e2-standard-4"
+}
+
+variable "boot_disk_size_gb" {
+  description = "Boot disk size in GB."
+  type        = number
+  default     = 30
+}
+
+variable "data_disk_size_gb" {
+  description = "Persistent game data disk size in GB."
+  type        = number
+  default     = 50
+}
+
+variable "boot_image" {
+  description = "Ubuntu 24.04 LTS image family."
+  type        = string
+  default     = "projects/ubuntu-os-cloud/global/images/family/ubuntu-2404-lts-amd64"
+}
+
+variable "network_name" {
+  description = "VPC network name."
+  type        = string
+  default     = "palworld-vpc"
+}
+
+variable "subnet_name" {
+  description = "Subnet name."
+  type        = string
+  default     = "palworld-subnet"
+}
+
+variable "subnet_cidr" {
+  description = "Subnet IPv4 range."
+  type        = string
+  default     = "10.20.0.0/24"
+}
