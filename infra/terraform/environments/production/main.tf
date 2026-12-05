@@ -13,6 +13,7 @@ module "security" {
 
   project_id        = var.project_id
   network_self_link = module.network.network_self_link
+  admin_user_email  = var.admin_user_email
 }
 
 module "compute" {

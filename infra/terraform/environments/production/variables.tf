@@ -68,3 +68,8 @@ variable "subnet_cidr" {
   type        = string
   default     = "10.20.0.0/24"
 }
+
+variable "admin_user_email" {
+  description = "Google account authorized to administer the Palworld VM."
+  type        = string
+}
