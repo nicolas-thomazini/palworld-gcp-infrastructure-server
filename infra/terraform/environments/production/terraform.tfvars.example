@@ -1,0 +1,15 @@
+project_id = "palworld-cloud-2026"
+
+region = "southamerica-west1"
+zone   = "southamerica-west1-a"
+
+environment  = "production"
+instance_name = "palworld-server"
+machine_type  = "e2-standard-4"
+
+boot_disk_size_gb = 30
+data_disk_size_gb = 50
+
+network_name = "palworld-vpc"
+subnet_name  = "palworld-subnet"
+subnet_cidr  = "10.20.0.0/24"
