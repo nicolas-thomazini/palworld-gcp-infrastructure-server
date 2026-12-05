@@ -15,11 +15,12 @@ resource "google_compute_disk" "game_data" {
 }
 
 resource "google_compute_instance" "server" {
-  project      = var.project_id
-  name         = var.instance_name
-  zone         = var.zone
-  machine_type = var.machine_type
-  tags         = ["palworld-server"]
+  project             = var.project_id
+  name                = var.instance_name
+  zone                = var.zone
+  machine_type        = var.machine_type
+  tags                = ["palworld-server"]
+  deletion_protection = true
 
   allow_stopping_for_update = true
 
@@ -53,9 +54,13 @@ resource "google_compute_instance" "server" {
   }
 
   metadata = {
-    enable-oslogin          = "TRUE"
-    block-project-ssh-keys  = "TRUE"
+    enable-oslogin         = "TRUE"
+    block-project-ssh-keys = "TRUE"
   }
+
+  metadata_startup_script = file(
+    "${path.module}/scripts/startup-script.sh"
+  )
 
   labels = {
     application = "palworld"
