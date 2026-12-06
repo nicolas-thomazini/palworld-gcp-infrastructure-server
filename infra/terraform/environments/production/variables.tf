@@ -73,3 +73,37 @@ variable "admin_user_email" {
   description = "Google account authorized to administer the Palworld VM."
   type        = string
 }
+
+variable "backup_bucket_name" {
+  description = "Globally unique Cloud Storage bucket name for backups."
+  type        = string
+}
+
+variable "backup_retention_days" {
+  description = "Number of days to retain Palworld backups."
+  type        = number
+  default     = 30
+}
+
+variable "deployment_bucket_name" {
+  description = "Globally unique Cloud Storage bucket name for deployment packages."
+  type        = string
+  default     = "palworld-cloud-2026-deployments"
+}
+
+variable "scheduler_region" {
+  description = "Cloud Scheduler region."
+  type        = string
+  default     = "southamerica-east1"
+}
+
+variable "scheduler_time_zone" {
+  description = "Timezone for VM scheduling."
+  type        = string
+  default     = "America/Sao_Paulo"
+}
+
+variable "deployment_object" {
+  description = "Exact Cloud Storage object path for the VM deployment archive."
+  type        = string
+}

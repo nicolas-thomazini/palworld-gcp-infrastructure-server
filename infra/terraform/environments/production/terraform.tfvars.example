@@ -14,3 +14,6 @@ network_name = "palworld-vpc"
 subnet_name  = "palworld-subnet"
 subnet_cidr  = "10.20.0.0/24"
 admin_user_email = "your-email@example.com"
+
+backup_bucket_name    = "palworld-cloud-2026-backups"
+backup_retention_days = 30

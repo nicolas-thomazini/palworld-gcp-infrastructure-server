@@ -1,0 +1,3 @@
+[/Script/Pal.PalGameWorldSettings]
+; Replace both passwords before deploying.
+OptionSettings=(ServerName="Palworld GCP Server",ServerDescription="Private Palworld Dedicated Server",ServerPassword="REPLACE_WITH_SERVER_PASSWORD",AdminPassword="REPLACE_WITH_ADMIN_PASSWORD",ServerPlayerMaxNum=8,RESTAPIEnabled=True,RESTAPIPort=8212,RCONEnabled=False,bIsUseBackupSaveData=True)

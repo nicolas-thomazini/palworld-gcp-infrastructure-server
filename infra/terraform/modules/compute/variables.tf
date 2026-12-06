@@ -37,3 +37,23 @@ variable "subnetwork" {
 variable "service_account" {
   type = string
 }
+
+variable "deployment_bucket" {
+  description = "Cloud Storage bucket containing deployment releases."
+  type        = string
+}
+
+variable "deployment_object" {
+  description = "Exact object path of the deployment archive."
+  type        = string
+}
+
+variable "secret_id" {
+  description = "Secret Manager secret containing the server environment."
+  type        = string
+}
+
+variable "backup_bucket" {
+  description = "Cloud Storage bucket used for Palworld backups."
+  type        = string
+}

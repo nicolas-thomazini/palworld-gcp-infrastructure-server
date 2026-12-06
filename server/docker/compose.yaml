@@ -1,0 +1,27 @@
+services:
+  palworld-server:
+    image: ghcr.io/pocketpairjp/palserver:v1.0.5.102999
+    container_name: palworld-server
+
+    user: "999:999"
+    restart: "no"
+    stop_grace_period: 2m
+
+    security_opt:
+      - no-new-privileges:true
+
+    entrypoint: /pal/helper.sh
+
+    command:
+      - -port=8211
+      - -useperfthreads
+      - -NoAsyncLoadingThread
+      - -UseMultithreadForDS
+
+    ports:
+      - "8211:8211/udp"
+      - "127.0.0.1:8212:8212/tcp"
+
+    volumes:
+      - ./helper.sh:/pal/helper.sh:ro
+      - /mnt/palworld-data/Saved:/pal/Package/Pal/Saved
