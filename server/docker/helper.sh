@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 
-exec /bin/sh /pal/Package/Pal/PalServer.sh "$@"
+exec /bin/sh /pal/Package/PalServer.sh "$@"

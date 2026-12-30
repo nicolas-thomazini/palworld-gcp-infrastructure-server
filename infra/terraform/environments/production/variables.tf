@@ -48,7 +48,7 @@ variable "data_disk_size_gb" {
 variable "boot_image" {
   description = "Ubuntu 24.04 LTS image family."
   type        = string
-  default     = "projects/ubuntu-os-cloud/global/images/family/ubuntu-2404-lts-amd64"
+  default     = "projects/ubuntu-os-cloud/global/images/ubuntu-2404-noble-amd64-v20261222"
 }
 
 variable "network_name" {

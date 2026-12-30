@@ -94,7 +94,7 @@ install -d -o 999 -g 999 -m 0770 "$MOUNT_POINT/Saved"
 
 log "Palworld save directory permissions configured."
 
-# docker Engine and Compose
+# docker Engine, Compose and required utilities
 
 if ! command -v docker >/dev/null 2>&1 || \
    ! docker compose version >/dev/null 2>&1; then
@@ -110,12 +110,18 @@ if ! command -v docker >/dev/null 2>&1 || \
     curl \
     python3 \
     tar \
-    iptables
+    iptables \
+    sudo
 fi
 
-if ! command -v iptables >/dev/null 2>&1; then
+if ! command -v iptables >/dev/null 2>&1 || \
+   ! command -v visudo >/dev/null 2>&1; then
+
   apt-get update
-  DEBIAN_FRONTEND=noninteractive apt-get install -y iptables
+
+  DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    iptables \
+    sudo
 fi
 
 systemctl enable --now docker
@@ -139,12 +145,6 @@ configure_metadata_access_protection() {
   iptables -w -S DOCKER-USER >/dev/null 2>&1 || \
     fail "Docker DOCKER-USER chain not found."
 
-  # Only root processes on the host may access the IPv4 metadata server.
-  ensure_firewall_rule iptables OUTPUT \
-    -d 169.254.169.254/32 \
-    -m owner ! --uid-owner 0 \
-    -j REJECT
-
   # Containers using Docker bridge networking cannot access VM metadata.
   ensure_firewall_rule iptables DOCKER-USER \
     -d 169.254.169.254/32 \
@@ -152,11 +152,6 @@ configure_metadata_access_protection() {
 
   # Defensive IPv6 protection, when IPv6 filtering is available.
   if command -v ip6tables >/dev/null 2>&1; then
-    ensure_firewall_rule ip6tables OUTPUT \
-      -d fd20:ce::254/128 \
-      -m owner ! --uid-owner 0 \
-      -j REJECT
-
     if ip6tables -w -S DOCKER-USER >/dev/null 2>&1; then
       ensure_firewall_rule ip6tables DOCKER-USER \
         -d fd20:ce::254/128 \
@@ -247,6 +242,12 @@ if [[ "$RELEASE_CHANGED" == true ]]; then
   [[ -f "$APP_DIR/server/scripts/stop-server.sh" ]] || \
     fail "Stop script missing from deployment."
 
+  [[ -f "$APP_DIR/server/scripts/backup.sh" ]] || \
+    fail "Backup script missing from deployment."
+
+  [[ -f "$APP_DIR/server/scripts/palworld-shutdown.sh" ]] || \
+    fail "Shutdown wrapper missing from deployment."
+
   chmod +x "$APP_DIR/server/scripts/"*.sh
   chmod +x "$APP_DIR/server/docker/helper.sh"
 
@@ -307,6 +308,31 @@ grep -q '^ADMIN_PASSWORD=' "$ENV_FILE" || \
   fail "ADMIN_PASSWORD missing from secret."
 
 log "Server configuration retrieved securely."
+
+# install restricted Palworld shutdown wrapper
+
+log "Installing restricted shutdown wrapper..."
+
+install -o root -g root -m 0755 \
+  "$APP_DIR/server/scripts/palworld-shutdown.sh" \
+  /usr/local/sbin/palworld-shutdown
+
+# allow the Cloud Run shutdown identity to execute only the restricted wrapper.
+
+install -d -o root -g root -m 0755 /etc/sudoers.d
+
+printf '%s\n' \
+  'sa_112652279563821104777 ALL=(root) NOPASSWD: /usr/local/sbin/palworld-shutdown' \
+  > /etc/sudoers.d/palworld-shutdown
+
+chmod 0440 /etc/sudoers.d/palworld-shutdown
+
+visudo -cf /etc/sudoers.d/palworld-shutdown ||
+  fail "Invalid sudoers configuration."
+
+log "Restricted shutdown wrapper installed."
+
+# start Palworld
 
 log "Starting Palworld..."
 

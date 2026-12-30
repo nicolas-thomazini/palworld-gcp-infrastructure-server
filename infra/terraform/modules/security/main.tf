@@ -5,20 +5,6 @@ resource "google_service_account" "palworld" {
   description  = "Service account used by the Palworld Compute Engine VM."
 }
 
-resource "google_compute_firewall" "allow_iap_ssh" {
-  project       = var.project_id
-  name          = "palworld-allow-iap-ssh"
-  network       = var.network_self_link
-  direction     = "INGRESS"
-  source_ranges = ["35.235.240.0/20"]
-  target_tags   = ["palworld-server"]
-
-  allow {
-    protocol = "tcp"
-    ports    = ["22"]
-  }
-}
-
 resource "google_compute_firewall" "allow_palworld_game" {
   project       = var.project_id
   name          = "palworld-allow-game"

@@ -103,7 +103,7 @@ upload_object() {
         "$object_name")"
 
     curl --silent --show-error --fail-with-body \
-        --retry 5 \
+        --retry 2 \
         --retry-delay 5 \
         --retry-connrefused \
         --max-time 900 \

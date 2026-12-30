@@ -73,6 +73,33 @@ module "scheduler" {
   instance_name    = module.compute.instance_name
   admin_user_email = var.admin_user_email
 
-  depends_on = [module.compute]
+  shutdown_job_name   = "palworld-shutdown"
+  shutdown_job_region = var.region
+
+  depends_on = [
+    module.compute,
+    module.cloud_run_shutdown,
+  ]
+}
+
+module "cloud_run_shutdown" {
+  source = "../../modules/cloud-run-shutdown"
+
+  project_id               = var.project_id
+  region                   = var.region
+  zone                     = var.zone
+  instance_name            = module.compute.instance_name
+  vm_service_account_email = module.security.service_account_email
+  environment              = var.environment
+
+  job_name = "palworld-shutdown"
+
+  container_image = "${var.region}-docker.pkg.dev/${var.project_id}/palworld-shutdown/shutdown-orchestrator:v1"
+
+  depends_on = [
+    module.network,
+    module.security,
+    module.compute,
+  ]
 }
 
