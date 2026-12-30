@@ -65,11 +65,11 @@ resource "google_compute_instance" "server" {
     palworld-deployment-object = var.deployment_object
     palworld-secret-id         = var.secret_id
     palworld-backup-bucket     = var.backup_bucket
-  }
 
-  metadata_startup_script = file(
-    "${path.module}/scripts/startup-script.sh"
-  )
+    "startup-script" = file(
+      "${path.module}/scripts/startup-script.sh"
+    )
+  }
 
   labels = {
     application = "palworld"
