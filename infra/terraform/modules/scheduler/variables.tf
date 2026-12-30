@@ -29,3 +29,13 @@ variable "time_zone" {
   type        = string
   default     = "America/Sao_Paulo"
 }
+
+variable "shutdown_job_name" {
+  description = "Cloud Run Job responsible for graceful Palworld shutdown."
+  type        = string
+}
+
+variable "shutdown_job_region" {
+  description = "Region hosting the Cloud Run shutdown Job."
+  type        = string
+}
