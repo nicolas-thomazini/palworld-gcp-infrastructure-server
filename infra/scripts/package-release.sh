@@ -25,6 +25,7 @@ REQUIRED_FILES=(
   "server/scripts/backup.sh"
   "server/scripts/restore.sh"
   "server/scripts/render-config.sh"
+  "server/scripts/palworld-shutdown.sh"
 )
 
 EXECUTABLE_FILES=(
@@ -34,6 +35,7 @@ EXECUTABLE_FILES=(
   "server/scripts/backup.sh"
   "server/scripts/restore.sh"
   "server/scripts/render-config.sh"
+  "server/scripts/palworld-shutdown.sh"
 )
 
 for file in "${REQUIRED_FILES[@]}"; do
