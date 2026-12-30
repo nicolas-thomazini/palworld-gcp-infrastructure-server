@@ -8,19 +8,18 @@ resource "google_service_account" "scheduler" {
   project      = var.project_id
   account_id   = "palworld-scheduler"
   display_name = "Palworld VM Scheduler"
-  description  = "Starts and stops only the Palworld VM."
+  description  = "Starts the Palworld VM and invokes its controlled shutdown Job."
 }
 
 resource "google_project_iam_custom_role" "vm_power" {
   project     = var.project_id
   role_id     = "palworldVmPower"
-  title       = "Palworld VM Power Control"
-  description = "Allows starting and stopping the Palworld VM."
+  title       = "Palworld VM Start Operator"
+  description = "Allows starting the Palworld VM."
   stage       = "GA"
 
   permissions = [
     "compute.instances.start",
-    "compute.instances.stop",
   ]
 }
 
@@ -36,6 +35,15 @@ resource "google_service_account_iam_member" "admin_act_as_scheduler" {
   service_account_id = google_service_account.scheduler.name
   role               = "roles/iam.serviceAccountUser"
   member             = "user:${var.admin_user_email}"
+}
+
+resource "google_cloud_run_v2_job_iam_member" "scheduler_invoker" {
+  project  = var.project_id
+  location = var.shutdown_job_region
+  name     = var.shutdown_job_name
+
+  role   = "roles/run.invoker"
+  member = "serviceAccount:${google_service_account.scheduler.email}"
 }
 
 locals {
@@ -56,14 +64,14 @@ locals {
 
     stop_weekdays = {
       name        = "palworld-stop-weekdays"
-      description = "Stops the Palworld VM from Tuesday to Friday."
+      description = "Runs the graceful shutdown from Monday to Friday."
       schedule    = "5 1 * * 1-5"
       action      = "stop"
     }
 
     stop_weekend = {
       name        = "palworld-stop-weekend"
-      description = "Stops the Palworld VM from Saturday to Monday."
+      description = "Runs the graceful shutdown on Saturday and Sunday."
       schedule    = "5 4 * * 0,6"
       action      = "stop"
     }
@@ -84,18 +92,29 @@ resource "google_cloud_scheduler_job" "vm_power" {
   http_target {
     http_method = "POST"
 
-    uri = "https://compute.googleapis.com/compute/v1/projects/${var.project_id}/zones/${var.zone}/instances/${var.instance_name}/${each.value.action}"
+    uri = each.value.action == "start" ? (
+      "https://compute.googleapis.com/compute/v1/projects/${var.project_id}/zones/${var.zone}/instances/${var.instance_name}/start"
+      ) : (
+      "https://run.googleapis.com/v2/projects/${var.project_id}/locations/${var.shutdown_job_region}/jobs/${var.shutdown_job_name}:run"
+    )
 
     oauth_token {
       service_account_email = google_service_account.scheduler.email
       scope                 = "https://www.googleapis.com/auth/cloud-platform"
     }
+
+    body = each.value.action == "stop" ? base64encode("{}") : null
+
+    headers = each.value.action == "stop" ? {
+      "Content-Type" = "application/json"
+    } : {}
   }
 
   depends_on = [
     google_project_service.cloud_scheduler,
     google_compute_instance_iam_member.scheduler_vm_power,
     google_service_account_iam_member.admin_act_as_scheduler,
+    google_cloud_run_v2_job_iam_member.scheduler_invoker,
   ]
 }
 
