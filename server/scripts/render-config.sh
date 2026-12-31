@@ -77,8 +77,10 @@ try:
         file.flush()
         os.fsync(file.fileno())
 
+    os.chown(temporary_path, 999, 999)
     os.chmod(temporary_path, 0o600)
     os.replace(temporary_path, output)
+
 finally:
     if os.path.exists(temporary_path):
         os.unlink(temporary_path)
