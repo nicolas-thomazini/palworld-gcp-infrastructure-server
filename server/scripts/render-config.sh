@@ -20,6 +20,12 @@ set +a
 : "${ADMIN_PASSWORD:?ADMIN_PASSWORD não definido}"
 : "${SERVER_PLAYER_MAX_NUM:=8}"
 
+: "${PAL_SPAWN_NUM_RATE:=1.5}"
+: "${PAL_DAMAGE_RATE_ATTACK:=1.2}"
+: "${PAL_DAMAGE_RATE_DEFENSE:=1.0}"
+: "${ENEMY_DROP_ITEM_RATE:=2.0}"
+: "${COLLECTION_DROP_RATE:=2.0}"
+
 if [[ "$SERVER_PASSWORD" == "CHANGE_ME" || "$ADMIN_PASSWORD" == "CHANGE_ME" ]]; then
     echo "ERRO: configure as senhas reais antes de gerar o arquivo." >&2
     exit 1
@@ -31,6 +37,8 @@ if ! [[ "$SERVER_PLAYER_MAX_NUM" =~ ^[1-9][0-9]*$ ]] || (( SERVER_PLAYER_MAX_NUM
 fi
 
 export SERVER_NAME SERVER_DESCRIPTION SERVER_PASSWORD ADMIN_PASSWORD SERVER_PLAYER_MAX_NUM
+export PAL_SPAWN_NUM_RATE PAL_DAMAGE_RATE_ATTACK PAL_DAMAGE_RATE_DEFENSE
+export ENEMY_DROP_ITEM_RATE COLLECTION_DROP_RATE
 export OUTPUT_FILE
 
 python3 <<'PY'
@@ -53,6 +61,17 @@ settings = {
 output = Path(os.environ["OUTPUT_FILE"])
 output.parent.mkdir(parents=True, exist_ok=True)
 
+multipliers = {
+    "PalSpawnNumRate": float(os.environ["PAL_SPAWN_NUM_RATE"]),
+    "PalDamageRateAttack": float(os.environ["PAL_DAMAGE_RATE_ATTACK"]),
+    "PalDamageRateDefense": float(os.environ["PAL_DAMAGE_RATE_DEFENSE"]),
+    "EnemyDropItemRate": float(os.environ["ENEMY_DROP_ITEM_RATE"]),
+    "CollectionDropRate": float(os.environ["COLLECTION_DROP_RATE"]),
+}
+
+if not all(0 < value < float("inf") for value in multipliers.values()):
+    raise ValueError("Multiplicadores devem ser números positivos e finitos.")
+
 content = (
     "[/Script/Pal.PalGameWorldSettings]\n"
     "; Generated automatically. Do not edit manually.\n"
@@ -62,6 +81,10 @@ content = (
         for key, value in settings.items()
     )
     + f',ServerPlayerMaxNum={int(os.environ["SERVER_PLAYER_MAX_NUM"])}'
+    + "," + ",".join(
+        f"{key}={value:g}"
+        for key, value in multipliers.items()
+    )
     + ",RESTAPIEnabled=True,RESTAPIPort=8212,RCONEnabled=False,bIsUseBackupSaveData=True)\n"
 )
 
